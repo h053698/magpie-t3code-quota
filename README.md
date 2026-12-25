@@ -32,15 +32,30 @@ magpie plugin add /home/dev/projects/magpie-t3code-quota
 
 ## T3에 넣기
 
-| 필드 | 값 |
-|---|---|
-| 허브 URL | `http://127.0.0.1:4327` |
-| 관리 키 | 서버 로그 또는 `.management-key`. `TOKEN`을 주면 그 값. `Authorization: Bearer` 또는 `X-Management-Key` |
-| 레이블 | `magpie` |
+Settings → Providers → Usage providers에 소스를 둘 넣습니다. 관리 키는 플러그인이 처음 뜰 때 로그에 나옵니다. `hub http://127.0.0.1:4327  key` 뒤를 허브에만 넣습니다. HTTP 목록의 Bearer는 비웁니다.
 
-지금 설치된 T3 0.1.17은 `GET /v0/management/auth-files`와 `POST /v0/management/api-call`만 칩니다. 이후 T3는 계정 목록을 `GET /v8/management/credentials`로 먼저 묻고, 404가 아니면 사용량도 `/v8/management/requests/api-call`로 묻습니다. 둘 다 같은 계정을 줍니다. 모델 목록은 일부러 404입니다. T3는 그때 그 계정을 드라이버의 모든 모델에 씁니다.
+| | 허브 | HTTP 목록 |
+|---|---|---|
+| 종류 | CLIProxy 허브 추가 | HTTP 할당량 소스 추가 |
+| URL | `http://127.0.0.1:4327` | `http://127.0.0.1:4327/quotas` |
+| 키 | 로그의 관리 키 | 비움 |
+| 레이블 | `magpie` | `기타` |
 
-HTTP 목록을 쓸 때만 URL은 `http://127.0.0.1:4327/quotas`이고, Bearer는 비웁니다. `/v1/t3/quotas`도 같은 목록입니다. 일부만 보려면 `?provider=kiro,devin`. 기본은 Codex·Claude·Grok을 뺀 목록입니다. `?exclude=`로 전부 넣을 수 있습니다. `bind=1`은 `providerInstanceId`를 Magpie provider id로 넣어서, T3에 같은 id의 인스턴스가 있을 때 그 스레드 카드에 창을 붙입니다.
+이렇게 보이면 됩니다.
+
+![사용량 제공자에 magpie 허브와 기타 HTTP 소스가 등록된 화면](docs/usage-providers.png)
+
+Usage → Limits를 열면 허브는 Codex, Claude, Grok 색 막대입니다. 계정은 이메일 이니셜로 나란히 놓입니다.
+
+![Codex, Claude, Grok Build 사용량 막대](docs/limits-bars.png)
+
+Kiro와 Devin은 그 막대에 들어가지 않습니다. 막대 아래 텍스트 목록으로 나옵니다. 남은 창이 먼저이고, 다 쓴 창은 그 아래입니다.
+
+![Grok 막대 아래 Kiro와 Devin 목록](docs/limits-other.png)
+
+Limits를 새로고침하면 허브가 Claude를 한 번 다시 읽습니다. Magpie는 같은 카드를 30초에 한 번만 다시 묻습니다. 기타 목록은 그 캐시를 그대로 보여 주고, Use reset은 없습니다.
+
+`/v1/t3/quotas`도 `/quotas`와 같은 목록입니다. 일부만 보려면 `?provider=kiro,devin`. 기본은 Codex·Claude·Grok을 뺀 목록이고, `?exclude=`로 전부 넣을 수 있습니다.
 
 확인:
 
@@ -49,7 +64,7 @@ curl -s http://127.0.0.1:4327/quotas
 t3 usage limits
 ```
 
-`t3 usage limits`에서 이 소스는 `quotaSources`입니다. 풀 막대(허브) 아래의 텍스트 목록으로 그려지고, Use reset은 없습니다.
+지금 설치된 T3 0.1.17은 `GET /v0/management/auth-files`와 `POST /v0/management/api-call`만 칩니다. 이후 T3는 계정 목록을 `GET /v8/management/credentials`로 먼저 묻고, 404가 아니면 사용량도 `/v8/management/requests/api-call`로 묻습니다. 둘 다 같은 계정을 줍니다. 모델 목록은 일부러 404입니다. T3는 그때 그 계정을 드라이버의 모든 모델에 씁니다.
 
 ## 매핑
 
