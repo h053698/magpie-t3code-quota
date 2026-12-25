@@ -59,7 +59,7 @@ Codex 막대에는 적립된 초기화권이 개수와 만료 시각으로 나�
 
 ![Codex 막대의 초기화권. 1개가 적립되어 있고 만료 시각이 보인다](docs/limits-reset.png)
 
-Claude 초기화권은 여기 나오지 않습니다. 지금 Magpie 카드에는 그 칸이 없고, 이 Magpie는 Anthropic에 `cedar_ember`로 묻지 않습니다. T3 0.1.17의 허브 읽기도 `GET /api/oauth/usage`만 하고, 응답의 초기화권 필드를 보지 않습니다. T3가 Claude 권을 세는 곳은 허브가 아니라 이 컴퓨터의 Claude Code 로그인입니다.
+Claude 초기화권은 조회하지 않습니다. Magpie가 그 호출을 계정 정지 위험 때문에 빼 두었고, 이 릴레이도 Anthropic에 다시 묻지 않습니다.
 
 `/v1/t3/quotas`도 `/quotas`와 같은 목록입니다. 일부만 보려면 `?provider=kiro,devin`. 기본은 Codex·Claude·Grok을 뺀 목록이고, `?exclude=`로 전부 넣을 수 있습니다.
 
@@ -78,5 +78,5 @@ t3 usage limits
 - `kind`는 `span`이 있으면 그걸로, 없으면 이름입니다. 5시간·session → `session`, 7일·week → `weekly`, 30일·month → `monthly`, 나머지(Kiro credits, 1 day) → `other`.
 - `display`가 있으면 라벨에 붙입니다. `Credits · 312 / 312`.
 - 지난 `resetsAt`, `unlimited`, `text`만 있는 창, 숫자가 없는 계정은 빼서 소스 전체가 깨지지 않게 합니다.
-- Codex 초기화권은 `resets.each`의 id와 아직 지나지 않은 만료 시각만 허브에 넘깁니다. 차감 요청은 받지 않습니다. Claude 카드에 그 목록이 없으면 허브도 비웁니다.
+- Codex 초기화권은 `resets.each`의 id와 아직 지나지 않은 만료 시각만 허브에 넘깁니다. 차감 요청은 받지 않습니다. Claude 초기화권은 묻지 않습니다.
 - 라벨은 `이름 · 플랜 · 이메일`입니다. Codex 슬러그는 T3와 같은 이름입니다. `self_serve_business_prolite`는 Business Premium, `plus`는 Plus. 플랜 이름이 계정 이름으로 시작하면 반복하지 않습니다. `Kiro` + `Kiro Pro`는 `Kiro Pro`. 그래도 겹치면 `#2`.

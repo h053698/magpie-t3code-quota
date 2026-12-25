@@ -165,6 +165,10 @@ function codexWindow(window: HttpQuotaWindow, seconds: number) {
   };
 }
 
+/**
+ * Session, week, model weeks, and usage credits only. Claude reset grants are
+ * not read: Magpie dropped that call because it can get the account suspended.
+ */
 function claudeUsage(account: ListedAccount, scopedOnly: boolean): unknown {
   if (scopedOnly) {
     return {
