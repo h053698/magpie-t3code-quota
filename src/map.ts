@@ -242,11 +242,29 @@ const CODEX_PLANS: Record<string, string> = {
   unknown: "Subscription",
 };
 
+/**
+ * Claude slugs follow T3's `claudeSubscriptionLabel`, which ignores case,
+ * spaces, `_` and `-`. Magpie sends `pro`, `max_5x`, `max_20x` and friends;
+ * T3 calls the 20x tier Ultra, not Max.
+ */
 const CLAUDE_PLANS: Record<string, string> = {
+  free: "Free",
   pro: "Pro",
   max: "Max",
+  maxplan: "Max",
+  max5: "Max",
+  max5x: "Max",
+  max20: "Ultra",
+  max20x: "Ultra",
   team: "Team",
   enterprise: "Enterprise",
+  claudefreesubscription: "Free",
+  claudeprosubscription: "Pro",
+  claudemaxsubscription: "Max",
+  claudemax5xsubscription: "Max",
+  claudemax20xsubscription: "Ultra",
+  claudeteamsubscription: "Team",
+  claudeenterprisesubscription: "Enterprise",
 };
 
 function accountLabel(
@@ -261,8 +279,13 @@ function accountLabel(
   if (pretty) {
     const planText = pretty.toLowerCase();
     const nameText = name.toLowerCase();
+    // The first word of the name counts too: "Antigravity (agy TUI)" with
+    // plan "Antigravity Starter Quota" reads better without the repeat.
+    const head = name.split(/[\s(]+/)[0] ?? name;
     if (planText === nameText) label = name;
     else if (planText.startsWith(`${nameText} `)) label = pretty;
+    else if (head.length < name.length && planText.startsWith(`${head.toLowerCase()} `))
+      label = `${name} · ${pretty.slice(head.length + 1)}`;
     else label = `${name} · ${pretty}`;
   }
   if (note) label = `${label} · ${note}`;
@@ -298,8 +321,11 @@ function resetsOf(raw: unknown, now: number): ResetCredit[] {
 function planLabel(provider: string, plan: string | null): string | null {
   if (!plan) return null;
   const key = plan.trim().toLowerCase();
-  if (provider === "codex") return CODEX_PLANS[key] ?? humanize(plan);
-  if (provider === "claude") return CLAUDE_PLANS[key] ?? humanize(plan);
+  const kind = norm(provider);
+  if (kind === "codex") return CODEX_PLANS[key] ?? humanize(plan);
+  // Kiro, Devin, Grok and Antigravity already send display names such as
+  // "Kiro Pro" or "Antigravity Starter Quota", so they pass through humanize.
+  if (kind === "claude") return CLAUDE_PLANS[key.replace(/[\s_-]+/g, "")] ?? humanize(plan);
   return humanize(plan);
 }
 

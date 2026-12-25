@@ -264,6 +264,58 @@ describe("toHttpQuota", () => {
     expect(new Set(out.accounts.map((account) => account.id)).size).toBe(3);
   });
 
+  test("plan slugs from Magpie and T3 all read as the short plan name", () => {
+    // Codex follows T3's codexPlanLabel, Claude its claudeSubscriptionLabel.
+    // Kiro, Devin and Antigravity send display names, which pass through.
+    const cases: Array<[string, string, string | null, string]> = [
+      ["codex", "ChatGPT", "free", "ChatGPT · Free"],
+      ["codex", "ChatGPT", "go", "ChatGPT · Go"],
+      ["codex", "ChatGPT", "plus", "ChatGPT · Plus"],
+      ["codex", "ChatGPT", "pro", "ChatGPT · Pro 200"],
+      ["codex", "ChatGPT", "prolite", "ChatGPT · Pro 100"],
+      ["codex", "ChatGPT", "promax", "ChatGPT · Pro 500"],
+      ["codex", "ChatGPT", "self_serve_business_prolite", "ChatGPT · Business Premium"],
+      ["codex", "ChatGPT", "team", "ChatGPT · Business"],
+      ["codex", "ChatGPT", "self_serve_business_usage_based", "ChatGPT · Business"],
+      ["codex", "ChatGPT", "business", "ChatGPT · Business"],
+      ["codex", "ChatGPT", "ent26", "ChatGPT · Enterprise"],
+      ["codex", "ChatGPT", "enterprise", "ChatGPT · Enterprise"],
+      ["codex", "ChatGPT", "edu", "ChatGPT · Edu"],
+      ["codex", "ChatGPT", "unknown", "ChatGPT · Subscription"],
+      ["claude", "Claude Code", "free", "Claude Code · Free"],
+      ["claude", "Claude Code", "pro", "Claude Code · Pro"],
+      ["claude", "Claude Code", "max", "Claude Code · Max"],
+      ["claude", "Claude Code", "max_5x", "Claude Code · Max"],
+      ["claude", "Claude Code", "max_20x", "Claude Code · Ultra"],
+      ["claude", "Claude Code", "Claude Max 20x Subscription", "Claude Code · Ultra"],
+      ["claude", "Claude Code", "team", "Claude Code · Team"],
+      ["claude", "Claude Code", "enterprise", "Claude Code · Enterprise"],
+      ["kiro", "Kiro", "Kiro Pro", "Kiro Pro"],
+      ["kiro", "Kiro", "Kiro Free", "Kiro Free"],
+      ["devin", "Devin", "Devin Free", "Devin Free"],
+      ["devin", "Devin", "free", "Devin · Free"],
+      ["agy-tui", "Antigravity (agy TUI)", "Antigravity Starter Quota", "Antigravity (agy TUI) · Starter Quota"],
+      ["grok", "Grok", null, "Grok"],
+      ["ollama-cloud", "Ollama Cloud", null, "Ollama Cloud"],
+    ];
+    const out = toHttpQuota(
+      {
+        data: cases.map(([provider, name, plan], i) => ({
+          provider,
+          name,
+          plan,
+          user: `case${i}@example.com`,
+          windows: [{ name: "Credits", used: i % 7 }],
+        })),
+      },
+      { now: NOW },
+    );
+    const byEmail = new Map(out.accounts.map((account) => [account.label.split(" · ").at(-1), account.label]));
+    cases.forEach(([, , , expected], i) => {
+      expect(byEmail.get(`case${i}@example.com`)).toBe(`${expected} · case${i}@example.com`);
+    });
+  });
+
   test("puts windows that still have time first, and free accounts last", () => {
     const out = toHttpQuota(
       {
