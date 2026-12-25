@@ -1,0 +1,4 @@
+node_modules/
+.management-key
+dist/
+*.log

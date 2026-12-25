@@ -1,0 +1,22 @@
+{
+  "name": "magpie-t3code-quota",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Magpie quotas for T3 Code: Codex, Claude, and Grok bars, and the other accounts as a list.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/h053698/magpie-t3code-quota.git"
+  },
+  "magpie": {
+    "name": "T3 quota",
+    "hooks": "./src/hooks.ts",
+    "summary": {
+      "en": "Show Magpie quotas in T3 Code. Codex, Claude, and Grok are colored bars. The other accounts are a list."
+    }
+  },
+  "scripts": {
+    "start": "bun src/serve.ts",
+    "test": "bun test"
+  }
+}
